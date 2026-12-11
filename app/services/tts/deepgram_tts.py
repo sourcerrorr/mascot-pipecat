@@ -5,7 +5,7 @@ import httpx
 
 from app.services.tts.base import TTS
 
-_ENDPOINT = "https://api.deepgram.com/v1/speak"
+_ENDPOINT = "https://api.deepgram.com/v2/speak"
 _WARM_UP_URL = (
     "https://api.deepgram.com/v1/projects"  # small authenticated GET: opens the connection
 )

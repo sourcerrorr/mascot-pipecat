@@ -51,5 +51,16 @@ def get_stt() -> STT:
                 model=cfg.deepgram_model,
                 language=cfg.language,
             )
+        case STTProvider.ELEVENLABS:
+            from app.services.stt.elevenlabs_stt import ElevenLabsSTT
+
+            key = settings.elevenlabs.api_key
+            if key is None:
+                raise ValueError("ELEVENLABS_API_KEY is required when STT_PROVIDER=elevenlabs")
+            return ElevenLabsSTT(
+                api_key=key.get_secret_value(),
+                model=cfg.elevenlabs_model,
+                language=cfg.language,
+            )
 
     raise ValueError(f"Unknown STT provider: {cfg.provider}")

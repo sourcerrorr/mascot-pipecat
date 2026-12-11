@@ -1,0 +1,1 @@
+- [No direct edits](feedback-no-edits.md) — user makes all code changes by hand; describe what to change, never edit

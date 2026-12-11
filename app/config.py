@@ -15,7 +15,8 @@ class STTProvider(StrEnum):
     FASTER_WHISPER = "faster_whisper"  # batch: transcribes on speech_end (optional partials)
     VOSK = "vosk"  # true streaming, partial transcripts while the user speaks
     OPENROUTER = "openrouter"
-    DEEPGRAM = "deepgram"  # true streaming via WebSocket (Nova-2)
+    DEEPGRAM = "deepgram" # true streaming via WebSocket (Nova-2)
+    ELEVENLABS = "elevenlabs"
 
 
 class STTSettings(BaseModel):
@@ -39,6 +40,7 @@ class STTSettings(BaseModel):
     vosk_model_path: str = "models/vosk-model-small-en-us-0.15"
     openrouter_stt_model: str = "openai/whisper-large-v3-turbo"
     deepgram_model: str = "nova-3"
+    elevenlabs_model: str = "scribe_v3_live"
 
 
 class LLMProvider(StrEnum):
@@ -73,7 +75,7 @@ class TTSSettings(BaseModel):
     cartesia_language: str = ""
 
     deepgram_model: str = (
-        "aura-2-aurora-en"  # TTS_DEEPGRAM_MODEL (voice + language, e.g. aura-2-apollo-en)
+        "flux-sienna-en"  # TTS_DEEPGRAM_MODEL (voice + language, e.g. aura-2-apollo-en)
     )
 
 
@@ -107,6 +109,33 @@ class GeminiSettings(BaseModel):
     api_key: SecretStr | None = None  # GOOGLE_API_KEY
 
 
+class ElevenLabsSettings(BaseModel):
+    api_key: SecretStr | None = None  # ELEVENLABS_API_KEY
+
+
+class AppLanguage(StrEnum):
+    EN = "en"
+    KA = "ka"
+
+
+# Per-language TTS voice configuration. When language changes, the matching voices are applied to
+# each provider's settings. Providers missing from a language entry don't support that language.
+VOICE_MAP: dict[str, dict] = {
+    "en": {
+        "stt_language": "en",
+        "cartesia_voice": "db6b0ed5-d5d3-463d-ae85-518a07d3c2b4",
+        "cartesia_language": "en",
+        "deepgram_model": "flux-sienna-en",
+    },
+    "ka": {
+        "stt_language": "ka",
+        "cartesia_voice": "c585af93-f9ba-42b8-9b5d-2a03c0b5cc51",
+        "cartesia_language": "ka",
+        # Deepgram has no Georgian voices — Cartesia is forced when ka is selected.
+    },
+}
+
+
 class Settings(BaseSettings):
     """Read from environment variables / .env (case-insensitive).
 
@@ -125,6 +154,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    language: AppLanguage = AppLanguage.EN  # LANGUAGE: active UI language (en | ka)
     stt: STTSettings = Field(default_factory=STTSettings)
     llm: LLMSettings = Field(default_factory=LLMSettings)
     tts: TTSSettings = Field(default_factory=TTSSettings)
@@ -133,5 +163,6 @@ class Settings(BaseSettings):
     qdrant: QdrantSettings = Field(default_factory=QdrantSettings)
     cartesia: CartesiaSettings = Field(default_factory=CartesiaSettings)
     gemini: GeminiSettings = Field(default_factory=GeminiSettings)
+    elevenlabs: ElevenLabsSettings = Field(default_factory=ElevenLabsSettings)
 
 settings = Settings()

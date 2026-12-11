@@ -1,6 +1,6 @@
 import { ttsAnalyser, freqData, ttsBinWidth, isPlaying } from './audio.js';
 
-const MASCOT_NAME = "tiko";
+const MASCOT_NAME = "bao";
 const CANVAS_SIZE = 512;
 const mascotCanvas = document.getElementById("mascot-canvas");
 const ctx2d = mascotCanvas.getContext("2d");

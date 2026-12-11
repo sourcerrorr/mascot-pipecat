@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
-from app.routers import talk
+from app.routers import config, talk
 from app.services.llm import get_agent
 from app.services.stt import get_stt
 from app.services.tts import get_tts
@@ -25,7 +25,8 @@ if not _app_logger.handlers:
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     # Build models at startup instead of on the first /talk connection, so config errors
-    # (missing model, missing OPENROUTER_API_KEY) show up immediately. Each step is logged so a
+    # (missing moh
+    # del, missing OPENROUTER_API_KEY) show up immediately. Each step is logged so a
     # slow one (model download, torch import) is visible instead of a silent "waiting for startup".
     for name, build in (("STT", get_stt), ("TTS", get_tts), ("LLM agent", get_agent)):
         t0 = time.perf_counter()
@@ -43,6 +44,7 @@ def _provider(name: str) -> str:
 
 app = FastAPI(lifespan=lifespan)
 app.include_router(talk.router)
+app.include_router(config.router)
 
 
 @app.get("/health")

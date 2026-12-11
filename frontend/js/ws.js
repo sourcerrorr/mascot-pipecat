@@ -9,8 +9,16 @@ const RECONNECT_DELAY_MS = 2000;
 
 export let ws = null;
 let reconnectTimer = null;
+let shouldReconnect = true;
+
+export function disconnectWS() {
+    shouldReconnect = false;
+    if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+    if (ws) { ws.close(); ws = null; }
+}
 
 export function connectWS() {
+    shouldReconnect = true;
     if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
 
     ws = new WebSocket(WS_URL);
@@ -24,6 +32,7 @@ export function connectWS() {
     };
 
     ws.onclose = () => {
+        if (!shouldReconnect) return;
         setStatus("Disconnected, reconnecting...");
         reconnectTimer = setTimeout(connectWS, RECONNECT_DELAY_MS);
     };

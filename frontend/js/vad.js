@@ -3,7 +3,7 @@ import { stopPlayback, isPlaying, float32ToInt16, setDropAudio } from './audio.j
 import { log, setStatus, clearPartial } from './ui.js';
 
 const PREROLL_FRAMES = 12;   // ~384 ms
-const REDEMPTION_MS = 500;
+const REDEMPTION_MS = 300;
 const IDLE_SUPPRESS_MS = 3000;
 
 const VAD_ASSET_PATH = "https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.31/dist/";
@@ -12,6 +12,7 @@ const ORT_WASM_PATH = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/
 const preRoll = [];
 let vadInstance = null;
 let isSpeaking = false;
+let pendingSpeech = false;
 let vadSuppressed = false;
 let idleTimer = null;
 
@@ -74,6 +75,17 @@ function beginStreaming() {
     isSpeaking = true;
 }
 
+export function stopVAD() {
+    if (vadInstance) {
+        vadInstance.destroy();
+        vadInstance = null;
+    }
+    isSpeaking = false;
+    vadSuppressed = false;
+    clearIdleTimer();
+    preRoll.length = 0;
+}
+
 export async function startVAD() {
     vadInstance = await vad.MicVAD.new({
         baseAssetPath: VAD_ASSET_PATH,
@@ -97,7 +109,7 @@ export async function startVAD() {
                 sendWs(pcm16.buffer);
             } else {
                 preRoll.push(pcm16);
-                if (preRoll.length > PREROLL_FRAMES) preRoll.shift();
+                if (!pendingSpeech && preRoll.length > PREROLL_FRAMES) preRoll.shift();
             }
         },
 
@@ -107,7 +119,8 @@ export async function startVAD() {
                 `rms=${rms.toFixed(0)}`, vadSuppressed ? "(suppressed)" : "");
             if (vadSuppressed) return;
             if (rms < MIN_SPEECH_RMS) {
-                console.log("[VAD] below RMS threshold, ignoring");
+                console.log("[VAD] below RMS threshold, accumulating");
+                pendingSpeech = true;
                 return;
             }
             beginStreaming();
@@ -122,8 +135,8 @@ export async function startVAD() {
                     return;
                 }
                 liftSuppression();
-                beginStreaming();
             }
+            pendingSpeech = false;
             if (!isSpeaking && !vadSuppressed && rms >= MIN_SPEECH_RMS) {
                 beginStreaming();
             }
@@ -134,6 +147,7 @@ export async function startVAD() {
         },
 
         onVADMisfire: () => {
+            pendingSpeech = false;
             if (vadSuppressed || !isSpeaking) return;
             isSpeaking = false;
             clearPartial();
@@ -144,6 +158,7 @@ export async function startVAD() {
 
         onSpeechEnd: () => {
             console.log("[VAD] speech_end", performance.now().toFixed(0));
+            pendingSpeech = false;
             if (!isSpeaking) return;
             log(`[VAD end → ${performance.now().toFixed(0)} ms]`);
             isSpeaking = false;

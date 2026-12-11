@@ -63,13 +63,17 @@
             font-style: italic;
         }
 
-        button {
+        .controls {
+            display: flex;
+            gap: 0.75rem;
             margin-top: 1.5rem;
+        }
+
+        button {
             padding: 0.8rem 2rem;
             font-size: 1rem;
             border: none;
             border-radius: 6px;
-            background: #e94560;
             color: white;
             cursor: pointer;
         }
@@ -79,16 +83,112 @@
             cursor: default;
         }
 
+        #start-btn { background: #e94560; }
+        #stop-btn  { background: #555; display: none; }
+
+        .settings-bar {
+            display: flex;
+            gap: 1.2rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .provider-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+            position: relative;
+        }
+
+        .provider-group .label {
+            font-size: 0.75rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .provider-btn {
+            background: #222;
+            color: #e0e0e0;
+            border: 1px solid #444;
+            border-radius: 5px;
+            padding: 0.35rem 0.8rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+            min-width: 120px;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .provider-btn:hover { border-color: #888; }
+        .provider-btn::after { content: "▴"; margin-left: 0.5rem; color: #888; }
+
+        .provider-menu {
+            display: none;
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #222;
+            border: 1px solid #444;
+            border-radius: 5px;
+            min-width: 140px;
+            z-index: 10;
+            margin-bottom: 2px;
+            overflow: hidden;
+        }
+
+        .provider-menu.open { display: block; }
+
+        .provider-menu div {
+            padding: 0.4rem 0.8rem;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: #ccc;
+        }
+
+        .provider-menu div:hover { background: #333; color: #fff; }
+        .provider-menu div.active { color: #e94560; }
+
     </style>
 </head>
 <body>
 <canvas id="mascot-canvas" width="512" height="512"></canvas>
 <div id="status">Click Start to begin</div>
 <div id="transcript-box"></div>
-<button id="start-btn">Start</button>
+<div class="controls">
+    <button id="start-btn">Start</button>
+    <button id="stop-btn">Stop</button>
+</div>
+<div class="settings-bar">
+    <div class="provider-group" data-key="language">
+        <span class="label">Lang</span>
+        <button type="button" class="provider-btn"><span class="provider-value">—</span></button>
+        <div class="provider-menu"></div>
+    </div>
+    <div class="provider-group" data-key="stt">
+        <span class="label">STT</span>
+        <button type="button" class="provider-btn"><span class="provider-value">—</span></button>
+        <div class="provider-menu"></div>
+    </div>
+    <div class="provider-group" data-key="llm">
+        <span class="label">LLM</span>
+        <button type="button" class="provider-btn"><span class="provider-value">—</span></button>
+        <div class="provider-menu"></div>
+    </div>
+    <div class="provider-group" data-key="tts">
+        <span class="label">TTS</span>
+        <button type="button" class="provider-btn"><span class="provider-value">—</span></button>
+        <div class="provider-menu"></div>
+    </div>
+</div>
 <!-- VAD dependencies (CDN, no bundler needed) -->
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.31/dist/bundle.min.js"></script>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=5"></script>
 </body>
 </html>
